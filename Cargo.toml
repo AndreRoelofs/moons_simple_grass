@@ -1,0 +1,19 @@
+[package]
+name = "moons_simple_grass"
+version = "0.1.0"
+edition = "2024"
+authors = ["Moon ^_^"]
+description = "Limited but Simple Grass"
+license = "MIT"
+
+[dependencies]
+bevy = "0.18"
+fastrand = "2.0"
+
+[[example]]
+name = "tiles"
+path = "examples/tiles.rs"
+
+[[example]]
+name = "basic"
+path = "examples/basic.rs"
