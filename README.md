@@ -1,6 +1,9 @@
 # My Simple Grass for Bevy 
 <img width="2101" height="1358" alt="image" src="https://github.com/user-attachments/assets/b8a599d5-76b3-4307-ae93-bfc53bb503b9" />
 
+## *!note, its just flat, doesnt work well on curves (yet)*
+
+
 ## Quick start
 
 In Main or Plugin's app add ```.add_plugins(GrassPlugin)```
@@ -44,5 +47,8 @@ commands.spawn((
 ```spawn_ground: true,``` makes a small plane matching the color of the grass for the floor
 
 ```lod_culling: true,``` far distances cull grass for performance
+
+for the image above run ```cargo run --example tiles ``` for a simple 'play ground' 
+i just do commands.spawn on mouse click
 
 
