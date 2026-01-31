@@ -42,15 +42,22 @@ commands.spawn((
 | `max_render_distance` | `150.0` | Distance at which grass is hidden |
 | `lod_start_distance` | `30.0` | Distance at which LOD starts |
 | `lod_min_density` | `0.25` | Minimum density at max LOD |
+| `chunk_size` | `8.0` | Chunk size for spatial partitioning (performance) |
 
 ## Performance Optimizations
 
 This plugin is optimized for large grass fields with the following features:
 
+### Spatial Chunking System
+- **Automatic chunk splitting**: Large patches are automatically divided into smaller chunks for efficient culling
+- **Frustum culling per chunk**: Only chunks visible to the camera are rendered
+- **Configurable chunk size**: Adjust `chunk_size` to balance culling granularity vs. draw call overhead
+
 ### GPU-Based LOD System
 - **Distance-based blade culling**: Blades are progressively culled based on distance from camera
 - **Height scaling**: Distant blades are rendered shorter for performance
 - **Per-blade random culling**: Uses per-blade random values for natural-looking density reduction
+- **Early-out optimization**: Culled blades skip expensive shader calculations entirely
 
 ### Optimized Mesh Structure
 - **5-vertex blade geometry**: Better visual quality with tapered blade shape
@@ -58,14 +65,23 @@ This plugin is optimized for large grass fields with the following features:
 - **Pre-allocated buffers**: Exact capacity allocation to minimize memory overhead
 
 ### Shader Optimizations
+- **Distance-based calculation simplification**: Reduces computation for distant blades
 - **Multi-frequency wind**: Natural-looking wind animation with primary and secondary waves
+- **Optimized hash functions**: Faster per-blade randomization
 - **View-dependent width expansion**: Billboarding effect prevents thin blades at grazing angles
 - **Distance-based normal blending**: Simplifies lighting calculations at distance
 - **Subsurface scattering approximation**: Realistic translucent grass appearance
 
 ## Performance Tips for Large Fields
 
-1. **Use multiple smaller patches** instead of one large patch
+1. **Adjust chunk size** for your use case:
+   ```rust
+   GrassConfig {
+       chunk_size: 4.0,  // Smaller chunks = more granular culling but more draw calls
+       ..default()
+   }
+   ```
+
 2. **Adjust LOD distances** based on your scene:
    ```rust
    GrassConfig {
@@ -74,10 +90,20 @@ This plugin is optimized for large grass fields with the following features:
        ..default()
    }
    ```
+   
 3. **Lower density for background grass**:
    ```rust
    GrassConfig {
        density: 8,  // Lower density for distant patches
+       ..default()
+   }
+   ```
+
+4. **Use large patches** - the plugin will automatically split them into chunks:
+   ```rust
+   GrassConfig {
+       patch_size: 50.0,  // Large field - automatically chunked
+       chunk_size: 8.0,   // Each chunk is 8x8 units
        ..default()
    }
    ```

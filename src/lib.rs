@@ -36,16 +36,17 @@
 //! ```
 //! 
 //! ## Performance Tips
-//! 
+//!
 //! For large grass fields:
-//! 
-//! - Use multiple smaller patches instead of one large patch
+//!
+//! - Large patches are automatically split into chunks for efficient frustum culling
+//! - Adjust `chunk_size` to control the granularity of frustum culling (default: 8.0)
 //! - Adjust `max_render_distance` and `lod_start_distance` based on your scene
-//! - Lower `density` for distant patches
-//! - The shader automatically culls blades based on distance and per-blade random values
+//! - The shader automatically culls individual blades based on distance using LOD
+//! - Chunks outside the camera frustum are automatically hidden
 
 mod grass_plugin;
 
 pub use grass_plugin::{
-    Grass, GrassConfig, GrassGround, GrassMaterial, GrassPlugin, ATTRIBUTE_BLADE_DATA,
+    Grass, GrassChunk, GrassConfig, GrassGround, GrassMaterial, GrassPlugin, ATTRIBUTE_BLADE_DATA,
 };

@@ -17,3 +17,7 @@ path = "examples/tiles.rs"
 [[example]]
 name = "basic"
 path = "examples/basic.rs"
+
+[[example]]
+name = "stress_test"
+path = "examples/stress_test.rs"
