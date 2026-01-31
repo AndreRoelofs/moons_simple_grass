@@ -6,50 +6,89 @@
 
 ## Quick start
 
-In Main or Plugin's app add ```.add_plugins(GrassPlugin)```
+In Main or Plugin's app add `.add_plugins(GrassPlugin)`
 
-Then to spawn just do thisL
-```
+Then to spawn just do this:
+```rust
 commands.spawn((
-        GrassConfig {
-            density: 20,
-            base_color: Color::srgb(0.15, 0.5, 0.1),
-            tip_color: Color::srgb(0.6, 0.9, 0.3),
-            sway_speed: 0.8,
-            sway_intensity: 0.6,
-            patch_size: 2.0,
-            ..Default::default()
-        },
-        Transform::from_xyz(3.0, 0.0, 0.0),
-    ));
+    GrassConfig {
+        density: 20,
+        base_color: Color::srgb(0.15, 0.5, 0.1),
+        tip_color: Color::srgb(0.6, 0.9, 0.3),
+        sway_speed: 0.8,
+        sway_intensity: 0.6,
+        patch_size: 2.0,
+        ..Default::default()
+    },
+    Transform::from_xyz(3.0, 0.0, 0.0),
+));
 ```
 
 ## Parameters and defaults:
 
-```density: 15,``` the density
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `density` | `15` | Number of blades per axis (total = density²) |
+| `base_color` | `Color::srgb(0.2, 0.6, 0.1)` | Color for most of the blade |
+| `tip_color` | `Color::srgb(0.5, 0.8, 0.2)` | Color for the tip, adds subtle variation |
+| `sway_speed` | `0.5` | Wind animation speed |
+| `sway_intensity` | `0.5` | Wind sway depth |
+| `random_lean` | `0.5` | Per-blade random lean amount |
+| `blade_width` | `0.1` | Width of each blade |
+| `blade_height` | `1.0` | Height of each blade |
+| `patch_size` | `1.0` | Size of the grass patch |
+| `spawn_ground` | `true` | Spawn a ground plane under grass |
+| `lod_culling` | `true` | Enable distance-based culling |
+| `max_render_distance` | `150.0` | Distance at which grass is hidden |
+| `lod_start_distance` | `30.0` | Distance at which LOD starts |
+| `lod_min_density` | `0.25` | Minimum density at max LOD |
 
-```base_color: Color::srgb(0.2, 0.6, 0.1),``` color for most of the leaf
+## Performance Optimizations
 
-```tip_color: Color::srgb(0.5, 0.8, 0.2),``` color for the small tip, adds a nice sublte look
+This plugin is optimized for large grass fields with the following features:
 
-```sway_speed: 0.5,```  how fast it swooshes
+### GPU-Based LOD System
+- **Distance-based blade culling**: Blades are progressively culled based on distance from camera
+- **Height scaling**: Distant blades are rendered shorter for performance
+- **Per-blade random culling**: Uses per-blade random values for natural-looking density reduction
 
-```sway_intensity: 0.5,``` how deep it swooshes 
+### Optimized Mesh Structure
+- **5-vertex blade geometry**: Better visual quality with tapered blade shape
+- **Per-blade data in vertex attributes**: Blade position and random values encoded for GPU processing
+- **Pre-allocated buffers**: Exact capacity allocation to minimize memory overhead
 
-```random_lean: 0.5,``` how much each blade can randomly lean
+### Shader Optimizations
+- **Multi-frequency wind**: Natural-looking wind animation with primary and secondary waves
+- **View-dependent width expansion**: Billboarding effect prevents thin blades at grazing angles
+- **Distance-based normal blending**: Simplifies lighting calculations at distance
+- **Subsurface scattering approximation**: Realistic translucent grass appearance
 
-```blade_width: 0.1,``` how wide each blade is
+## Performance Tips for Large Fields
 
-```blade_height: 1.0,``` how tall each blade is
+1. **Use multiple smaller patches** instead of one large patch
+2. **Adjust LOD distances** based on your scene:
+   ```rust
+   GrassConfig {
+       max_render_distance: 100.0,  // Reduce for better performance
+       lod_start_distance: 20.0,    // Start LOD earlier
+       ..default()
+   }
+   ```
+3. **Lower density for background grass**:
+   ```rust
+   GrassConfig {
+       density: 8,  // Lower density for distant patches
+       ..default()
+   }
+   ```
 
-```patch_size: 1.0,``` the size of the grass block
+## Example
 
-```spawn_ground: true,``` makes a small plane matching the color of the grass for the floor
+Run the tiles example:
+```bash
+cargo run --example tiles
+```
 
-```lod_culling: true,``` far distances cull grass for performance
-
-for the image above run ```cargo run --example tiles ``` for a simple 'play ground' 
-i just do commands.spawn on mouse click
 <img width="984" height="575" alt="image" src="https://github.com/user-attachments/assets/634f87da-7826-4665-a15c-d6c4929a00dd" />
-https://www.youtube.com/watch?v=gRaJ5t0wYa4
 
+https://www.youtube.com/watch?v=gRaJ5t0wYa4
