@@ -50,5 +50,6 @@ commands.spawn((
 
 for the image above run ```cargo run --example tiles ``` for a simple 'play ground' 
 i just do commands.spawn on mouse click
-
+<img width="984" height="575" alt="image" src="https://github.com/user-attachments/assets/634f87da-7826-4665-a15c-d6c4929a00dd" />
+https://www.youtube.com/watch?v=gRaJ5t0wYa4
 
